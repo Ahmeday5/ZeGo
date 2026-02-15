@@ -24,8 +24,8 @@ form .form-section .form-label {
 }
 
 form .form-section .form-control {
-  border: 2px solid var( --bg-main);
-  background: var( --bg-main) !important;
+  border: 2px solid var(--bg-main);
+  background: var(--bg-main) !important;
   padding: 12px 15px;
   border-radius: 12px;
 }
@@ -54,3 +54,37 @@ form .btn-save {
   border-radius: 8px;
 }
 
+/**************************stats-card****************************/
+
+.stats-card {
+  background: var(--third-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0px 4px 4px 0px #00000040;
+  height: 100%;
+}
+
+.icon-box {
+  font-size: 18px;
+  color: var(--main-color);
+  margin-bottom: 10px;
+}
+
+.title {
+  color: var(--main-color);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.value {
+  color: var(--second-color);
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+@media (max-width: 992px) {
+  form .btn-save {
+    width: 80%;
+  }
+}
