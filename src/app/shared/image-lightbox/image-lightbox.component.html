@@ -1,0 +1,75 @@
+@if (isOpen && current; as image) {
+<div class="lightbox" role="dialog" aria-modal="true" [attr.aria-label]="'معاينة: ' + image.title" (click)="close()">
+  <!-- Toolbar -->
+  <header class="lightbox__bar" (click)="$event.stopPropagation()">
+    <div class="lightbox__title">
+      <span class="lightbox__name">{{ image.title }}</span>
+      @if (hasMany) {
+      <span class="lightbox__counter" dir="ltr">{{ index! + 1 }} / {{ images.length }}</span>
+      }
+    </div>
+
+    <div class="lightbox__tools">
+      <button type="button" class="tool" (click)="toggleZoom()" [attr.aria-pressed]="zoomed()"
+        [title]="zoomed() ? 'تصغير (-)' : 'تكبير (+)'" [attr.aria-label]="zoomed() ? 'تصغير' : 'تكبير'">
+        <i class="fa-solid" [class.fa-magnifying-glass-minus]="zoomed()" [class.fa-magnifying-glass-plus]="!zoomed()"></i>
+      </button>
+      <button type="button" class="tool" (click)="rotate()" title="تدوير (R)" aria-label="تدوير الصورة">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <a class="tool" [href]="image.url" target="_blank" rel="noopener noreferrer" title="فتح في تبويب جديد"
+        aria-label="فتح الصورة الأصلية في تبويب جديد">
+        <i class="fa-solid fa-up-right-from-square"></i>
+      </a>
+      <button #closeButton type="button" class="tool tool--close" (click)="close()" title="إغلاق (Esc)" aria-label="إغلاق">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Stage -->
+  <div class="lightbox__stage" [class.is-zoomed]="zoomed()">
+    @if (hasMany) {
+    <button type="button" class="nav nav--prev" (click)="$event.stopPropagation(); prev()" aria-label="الصورة السابقة">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+    }
+
+    @if (status() === 'loading') {
+    <div class="lightbox__spinner" aria-hidden="true"></div>
+    }
+    @if (status() === 'error') {
+    <div class="lightbox__error" (click)="$event.stopPropagation()">
+      <i class="fa-regular fa-image"></i>
+      <span>تعذّر تحميل الصورة</span>
+    </div>
+    }
+
+    <!-- @for بمفتاح الرابط يعيد إنشاء العنصر عند تغيير الصورة فيُعاد تشغيل أنيميشن الدخول -->
+    @for (img of [image]; track img.url) {
+    <img class="lightbox__img" [class.is-hidden]="status() === 'error'" [src]="img.url" [alt]="img.title"
+      [style.transform]="transform" [style.transform-origin]="origin()" (mousemove)="onPan($event)"
+      (load)="status.set('loaded')" (error)="status.set('error')"
+      (click)="$event.stopPropagation(); toggleZoom()" />
+    }
+
+    @if (hasMany) {
+    <button type="button" class="nav nav--next" (click)="$event.stopPropagation(); next()" aria-label="الصورة التالية">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    }
+  </div>
+
+  <!-- Thumbnails -->
+  @if (hasMany) {
+  <nav class="lightbox__thumbs" aria-label="كل الصور" (click)="$event.stopPropagation()">
+    @for (img of images; track img.url; let i = $index) {
+    <button type="button" class="thumb" [class.is-active]="i === index" (click)="goTo(i)" [title]="img.title"
+      [attr.aria-label]="img.title" [attr.aria-current]="i === index">
+      <img [src]="img.url" [alt]="" loading="lazy" />
+    </button>
+    }
+  </nav>
+  }
+</div>
+}

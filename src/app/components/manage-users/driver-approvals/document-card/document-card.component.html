@@ -1,0 +1,51 @@
+<article class="doc" [class.doc--incomplete]="missingCount > 0">
+  <header class="doc__head">
+    <span class="doc__icon" aria-hidden="true"><i [class]="document.icon"></i></span>
+    <h4 class="doc__title">{{ document.title }}</h4>
+
+    <span class="badge" [class]="'badge--' + badge.tone">
+      <i class="fa-solid" [class]="badge.icon" aria-hidden="true"></i>
+      {{ badge.label }}
+    </span>
+  </header>
+
+  <div class="doc__faces" [class.doc__faces--single]="document.faces.length === 1">
+    @for (face of document.faces; track face.label) {
+    <figure class="face">
+      @if (face.url) {
+      <button type="button" class="face__frame" (click)="preview.emit(face.url)"
+        [attr.aria-label]="'معاينة ' + document.title + ' - ' + face.label">
+        <img [src]="face.url" [alt]="document.title + ' - ' + face.label" loading="lazy" />
+        <span class="face__overlay" aria-hidden="true">
+          <i class="fa-solid fa-magnifying-glass-plus"></i>
+          معاينة
+        </span>
+      </button>
+      } @else {
+      <div class="face__frame face__frame--empty" role="img" [attr.aria-label]="face.label + ' غير مرفوع'">
+        <i class="fa-regular fa-image" aria-hidden="true"></i>
+        <span>غير مرفوع</span>
+      </div>
+      }
+      <figcaption class="face__label">{{ face.label }}</figcaption>
+    </figure>
+    }
+  </div>
+
+  @if (document.meta || document.expiry) {
+  <footer class="doc__foot">
+    @if (document.meta; as meta) {
+    <div class="doc__fact">
+      <span class="doc__fact-label">{{ meta.label }}</span>
+      <span class="doc__fact-value mono" dir="ltr">{{ meta.value }}</span>
+    </div>
+    }
+    @if (document.expiry; as expiry) {
+    <div class="doc__fact">
+      <span class="doc__fact-label">تاريخ الانتهاء</span>
+      <span class="doc__fact-value mono" dir="ltr" [class]="'is-' + expiry.state">{{ expiry.date }}</span>
+    </div>
+    }
+  </footer>
+  }
+</article>

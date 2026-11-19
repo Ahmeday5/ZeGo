@@ -20,7 +20,7 @@ import {
   MapsSummaryResponse,
 } from '../types/dashboard.type';
 import { allClient, ClientsResponse } from '../types/clients.type';
-import { DriversResponse } from '../types/driver.type';
+import { DriverDetail, DriversResponse } from '../types/driver.type';
 import {
   AddPricingResponse,
   ApiResponse,
@@ -49,12 +49,13 @@ import {
   WalletTransactionsPage,
   WalletTransactionsResponse,
 } from '../types/wallet.type';
+import { API_BASE_URL } from '../core/constants/api.const';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApiService {
-  private baseUrl = 'https://zego.premiumasp.net';
+  private baseUrl = API_BASE_URL;
   private governmentsCache$: Observable<Government[]> | null = null;
 
   constructor(private http: HttpClient) {}
@@ -346,6 +347,27 @@ export class ApiService {
 
   getDriverById(id: number): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/api/Dashboard/driver/${id}`);
+  }
+
+  /** نسخة typed من getDriverById: ترجّع بيانات الكابتن مباشرة، والأخطاء كـ Error برسالة جاهزة للعرض. */
+  getDriverDetails(id: number): Observable<DriverDetail> {
+    return this.http.get<ApiResponse<DriverDetail>>(`${this.baseUrl}/api/Dashboard/driver/${id}`).pipe(
+      map((res) => {
+        if (res?.data) return res.data;
+        throw new Error(res?.message || 'لم يتم العثور على بيانات الكابتن');
+      }),
+      catchError((error: unknown) => {
+        console.error(`خطأ في جلب بيانات الكابتن ${id}:`, error);
+        if (error instanceof HttpErrorResponse) {
+          const message =
+            error.status === 404
+              ? 'هذا الكابتن غير موجود أو تم حذفه.'
+              : this.resolveErrorMessage(error, 'تعذّر تحميل بيانات الكابتن');
+          return throwError(() => new Error(message));
+        }
+        return throwError(() => (error instanceof Error ? error : new Error('تعذّر تحميل بيانات الكابتن')));
+      }),
+    );
   }
 
   updateDriver(id: number, formData: FormData): Observable<any> {

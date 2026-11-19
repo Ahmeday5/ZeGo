@@ -59,3 +59,16 @@ svg {
   height: 25px;
   margin-left: 20px;
 }
+
+/*
+ * طبقات Bootstrap modals:
+ * القيم الافتراضية (backdrop 1050 / modal 1055) أقل من الهيدر الثابت (1080)، فكان الهيدر بيغطي أعلى المودال.
+ * الترتيب: الهيدر 1080 < الخلفية 1085 < المودال 1086 < نافذة التأكيد 1090 < التوست 1100.
+ */
+.modal-backdrop {
+  --bs-backdrop-zindex: 1085;
+}
+
+.modal {
+  --bs-modal-zindex: 1086;
+}

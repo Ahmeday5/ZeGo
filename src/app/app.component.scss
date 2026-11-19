@@ -20,7 +20,9 @@ $header-height-mobile: 56px;
   margin-right: 17vw;
   background: var(--bg-main) !important;
   height: auto;
-  width: calc(100vw - 17vw) !important;
+  /* 100% وليس 100vw: الـ vw بيشمل عرض الـ scrollbar الرأسي، فكان المحتوى أعرض من المساحة المتاحة
+     ويتقص من الشمال (بسبب RTL + overflow: hidden). */
+  width: calc(100% - 17vw) !important;
   padding: 0 !important;
   overflow: hidden;
   font-family: var(--main-font) !important;
@@ -31,7 +33,7 @@ $header-height-mobile: 56px;
 /* عند تصغير الـ Sidebar (سطح المكتب) - نقلّل المساحة المحجوزة */
 .content.sidebar-collapsed {
   margin-right: 76px;
-  width: calc(100vw - 76px) !important;
+  width: calc(100% - 76px) !important;
 }
 
 /* تنسيق المحتوى عند عدم وجود Sidebar (مثل صفحات Splash وLogin) */

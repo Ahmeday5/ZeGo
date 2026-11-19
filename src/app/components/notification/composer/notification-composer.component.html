@@ -1,0 +1,92 @@
+<section class="composer" aria-labelledby="composer-heading">
+  <header class="composer__header">
+    <h4 id="composer-heading" class="composer__heading">
+      <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+      إرسال إشعار جديد
+    </h4>
+  </header>
+
+  @if (hasRecipients) {
+    <div class="target-banner" role="status">
+      <i [class]="audience[section.audience].icon" aria-hidden="true"></i>
+      <span>{{ targetSummary() }}</span>
+    </div>
+  } @else {
+    <div class="target-banner target-banner--empty" role="alert">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+      <span>لا يوجد مستخدمون بأجهزة مسجلة في هذا القسم</span>
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <div class="field__label-row">
+        <label for="notification-title" class="field__label">عنوان الإشعار <span class="req">*</span></label>
+        <span class="field__counter" [class.is-over]="form.controls.title.value.length > limits.titleMaxLength">
+          {{ form.controls.title.value.length }} / {{ limits.titleMaxLength }}
+        </span>
+      </div>
+      <input
+        id="notification-title"
+        type="text"
+        class="form-control"
+        formControlName="title"
+        placeholder="مثال: خصم خاص لعملائنا"
+        autocomplete="off"
+        [class.is-invalid]="isInvalid('title')"
+        [attr.aria-invalid]="isInvalid('title')"
+        aria-describedby="notification-title-error"
+        [readOnly]="submitting()"
+      />
+      @if (isInvalid('title')) {
+        <div id="notification-title-error" class="invalid-feedback d-block">
+          @if (form.controls.title.hasError('required')) { العنوان مطلوب }
+          @else if (form.controls.title.hasError('maxlength')) { العنوان يجب ألا يتجاوز {{ limits.titleMaxLength }} حرفًا }
+        </div>
+      }
+    </div>
+
+    <div class="field">
+      <div class="field__label-row">
+        <label for="notification-body" class="field__label">نص الإشعار <span class="req">*</span></label>
+        <span class="field__counter" [class.is-over]="form.controls.body.value.length > limits.bodyMaxLength">
+          {{ form.controls.body.value.length }} / {{ limits.bodyMaxLength }}
+        </span>
+      </div>
+      <textarea
+        id="notification-body"
+        class="form-control"
+        rows="5"
+        formControlName="body"
+        placeholder="اكتب نص الإشعار الذي سيظهر للمستخدمين..."
+        [class.is-invalid]="isInvalid('body')"
+        [attr.aria-invalid]="isInvalid('body')"
+        aria-describedby="notification-body-error"
+        [readOnly]="submitting()"
+      ></textarea>
+      @if (isInvalid('body')) {
+        <div id="notification-body-error" class="invalid-feedback d-block">
+          @if (form.controls.body.hasError('required')) { نص الإشعار مطلوب }
+          @else if (form.controls.body.hasError('maxlength')) { النص يجب ألا يتجاوز {{ limits.bodyMaxLength }} حرف }
+        </div>
+      }
+    </div>
+
+    <div class="composer__actions">
+      <button
+        type="submit"
+        class="btn btn-send"
+        [disabled]="submitting() || !hasRecipients"
+        [attr.aria-busy]="submitting()"
+      >
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          جاري الإرسال...
+        } @else {
+          <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+          إرسال إلى {{ section.reachableUsersCount | number }} {{ audience[section.audience].singular }}
+        }
+      </button>
+    </div>
+  </form>
+</section>

@@ -5,6 +5,7 @@ import { Location } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { TripCacheService } from '../../services/trip-cache.service'; // ← أضف
 import { LastTripItem, TripOffer } from '../../types/dashboard.type';
+import { toCssColor } from '../../shared/utils/color.util';
 
 @Component({
   selector: 'app-last-trips-details',
@@ -235,13 +236,10 @@ export class LastTripsDetailsComponent implements OnInit {
     return map[type] || 'fa-solid fa-car-side';
   }
 
-  /** يحوّل لون فلاتر (0xFFRRGGBB) إلى لون CSS (#RRGGBB) */
+  /** يحوّل لون فلاتر (0xFFRRGGBB) إلى لون CSS؛ القيم غير المفهومة تمر كما هي (مثل أسماء ألوان CSS). */
   parseCarColor(color: string | null | undefined): string {
     if (!color) return '#6c757d';
-    const match = color.match(/^0x[fF]{2}([0-9a-fA-F]{6})$/);
-    if (match) return `#${match[1]}`;
-    if (/^#?[0-9a-fA-F]{6}$/.test(color)) return color.startsWith('#') ? color : `#${color}`;
-    return color;
+    return toCssColor(color) ?? color;
   }
 
   private readonly imageBaseUrl = 'https://zego.premiumasp.net';

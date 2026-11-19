@@ -1,0 +1,100 @@
+<section class="history" aria-labelledby="history-heading">
+  <header class="history__header">
+    <h4 id="history-heading" class="history__heading">
+      <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+      سجل إشعارات القسم
+      @if (totalCount() > 0) {
+        <span class="history__count">{{ totalCount() | number }}</span>
+      }
+    </h4>
+    <button
+      type="button"
+      class="btn btn-refresh"
+      [disabled]="loading()"
+      (click)="reload(currentPage())"
+      title="تحديث السجل"
+    >
+      <i class="fa-solid fa-rotate-right" [class.fa-spin]="loading()" aria-hidden="true"></i>
+      تحديث
+    </button>
+  </header>
+
+  <div class="custom-table position-relative" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <div class="loading-overlay" role="status">
+        <div class="spinner-border" aria-hidden="true"></div>
+        <span class="visually-hidden">جاري التحميل...</span>
+      </div>
+    }
+
+    <div class="table-responsive">
+      <table class="table custom-table-design text-center mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">العنوان</th>
+            <th scope="col">النص</th>
+            <th scope="col">تاريخ الإرسال</th>
+            <th scope="col">المستهدف</th>
+            <th scope="col">نجح</th>
+            <th scope="col">فشل</th>
+            <th scope="col">أُرسل بواسطة</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id; let i = $index) {
+            <tr>
+              <td>{{ rowNumber(i) }}</td>
+              <td class="cell-title">{{ item.title }}</td>
+              <td class="cell-body"><span class="clamp" [title]="item.body">{{ item.body }}</span></td>
+              <td class="cell-date">
+                <time [attr.datetime]="item.createdAt">{{ item.createdAt | utcDate | date: 'dd/MM/yyyy hh:mm a' }}</time>
+              </td>
+              <td>{{ item.targetedCount | number }}</td>
+              <td><span class="pill pill--success">{{ item.successCount | number }}</span></td>
+              <td>
+                <span class="pill" [class.pill--danger]="item.failureCount > 0" [class.pill--muted]="item.failureCount === 0">
+                  {{ item.failureCount | number }}
+                </span>
+              </td>
+              <td>{{ item.sentBy || '—' }}</td>
+            </tr>
+          } @empty {
+            @if (!loading()) {
+              <tr>
+                <td colspan="8" class="empty-cell">
+                  @if (error(); as message) {
+                    <div class="empty-state empty-state--error">
+                      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                      <span>{{ message }}</span>
+                      <button type="button" class="btn btn-sm btn-retry" (click)="reload(currentPage())">إعادة المحاولة</button>
+                    </div>
+                  } @else {
+                    <div class="empty-state">
+                      <i class="fa-regular fa-bell-slash" aria-hidden="true"></i>
+                      <span>لم يُرسل أي إشعار في هذا القسم بعد</span>
+                    </div>
+                  }
+                </td>
+              </tr>
+            } @else {
+              <tr><td colspan="8" class="empty-cell">&nbsp;</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [totalPages]="totalPages()"
+    [windowSize]="1"
+    [totalItems]="totalCount()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    [disabled]="loading()"
+    (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  ></app-pagination>
+</section>

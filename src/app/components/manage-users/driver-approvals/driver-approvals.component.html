@@ -1,183 +1,300 @@
-<div class="driver-approv mt-2">
-  <div class="container-fluid">
+<div class="driver-page" dir="rtl">
 
-    <!-- HEADER -->
-    <div class="row">
-      <div class="banner col-12 p-0">
-        <i class="fa-solid fa-id-card"></i>
-        <h1 class="title-approv">تفاصيل السائق</h1>
-        <h2 class="title-review">مراجعة واعتماد بيانات السائق</h2>
-      </div>
+  <!-- ============ Top bar ============ -->
+  <nav class="topbar" aria-label="مسار التنقل">
+    <button type="button" class="back-btn" (click)="backToList()">
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      قائمة الكباتن
+    </button>
+    <ol class="crumbs">
+      <li>إدارة المستخدمين</li>
+      <li>الكباتن</li>
+      <li aria-current="page">تفاصيل الكابتن</li>
+    </ol>
+  </nav>
+
+  @switch (loadState()) {
+
+  <!-- ============ Loading skeleton ============ -->
+  @case ('loading') {
+  <div class="skeleton" aria-busy="true" aria-live="polite">
+    <span class="visually-hidden">جاري تحميل بيانات الكابتن...</span>
+    <div class="sk sk--hero"></div>
+    <div class="sk-stats">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="sk sk--stat"></div> }
     </div>
-
-    <!-- LOADING -->
-    @if (loading) {
-    <div class="loading-overlay">
-      <div class="spinner-border text-primary"></div>
-    </div>
-    }
-
-    <!-- MAIN DASHBOARD -->
-    <div class="row mt-3">
-
-      <!-- DRIVER INFO -->
-      <div class="col-lg-4">
-        <div class="card-box">
-
-          <h4>بيانات السائق</h4>
-
-          <p><b>الاسم:</b> {{ driver?.name }}</p>
-          <p><b>الهاتف:</b> {{ driver?.phone }}</p>
-          <p><b>المحافظة:</b> {{ driver?.government }}</p>
-          <p><b>العنوان:</b> {{ driver?.address }}</p>
-          <p><b>النوع:</b> {{ genderLabel(driver?.gender) }}</p>
-
-          <p>
-            <b>الحالة:</b>
-            <span [class.active]="driver?.isActive" [class.inactive]="!driver?.isActive">
-              {{ driver?.isActive ? 'نشط' : 'غير نشط' }}
-            </span>
-          </p>
-
-          <p><b>التقييم:</b> {{ driver?.averageRating }}</p>
-          <p><b>تاريخ الإنشاء:</b> {{ formatDate(driver?.createdAt) }}</p>
-
-        </div>
-      </div>
-
-      <!-- VEHICLE -->
-      <div class="col-lg-4">
-        <div class="card-box">
-
-          <h4>بيانات السيارة</h4>
-
-          <p><b>الموديل:</b> {{ driver?.carModel }}</p>
-          <p><b>النوع:</b> {{ carTypeLabel(driver?.carType) }}</p>
-          <p><b>السنة:</b> {{ driver?.carYear }}</p>
-          <p><b>اللون:</b> {{ driver?.carColor }}</p>
-          <p><b>الرقم:</b> {{ driver?.carNumber }}</p>
-
-          <img [src]="driver?.carImgUrl" class="preview-img" />
-
-        </div>
-      </div>
-
-      <!-- FINANCIAL -->
-      <div class="col-lg-4">
-        <div class="card-box">
-
-          <h4>البيانات المالية</h4>
-
-          <p><b>نسبة الربح:</b> {{ driver?.profitPercentage }}%</p>
-
-          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editPercentageModal"
-            (click)="prepareEditPercentage()">
-            تعديل النسبة
-          </button>
-
-          <p class="mt-2"><b>المديونية:</b> {{ driver?.debt }}</p>
-
-        </div>
-      </div>
-
-    </div>
-
-    <!-- DOCUMENTS -->
-    <div class="row mt-4">
-
-      <div class="col-12">
-        <h3 class="section-title">المستندات</h3>
-      </div>
-
-      @for (doc of documents; track $index) {
-
-      <div class="col-lg-4 col-md-6 mt-3">
-
-        <div class="doc-card">
-
-          <div class="doc-header">
-            <i class="fa {{doc.icon}}"></i>
-            <h5>{{ doc.title }}</h5>
-          </div>
-
-          @if (doc.images?.length) {
-          <div class="multi-img">
-            @for (img of doc.images; track $index) {
-            <img [src]="img" (click)="openImageModal(img)" data-bs-toggle="modal" data-bs-target="#imageModal" />
-            }
-          </div>
-          }
-
-          @if (doc.url) {
-          <img [src]="doc.url" class="doc-img" (click)="openImageModal(doc.url)" data-bs-toggle="modal"
-            data-bs-target="#imageModal" />
-          }
-
-          @if (doc.number) {
-          <p>{{ doc.numberTitle }}: {{ doc.number }}</p>
-          }
-
-          @if (doc.expiryDate) {
-          <p>انتهاء: {{ doc.expiryDate }}</p>
-          }
-
-        </div>
-
-      </div>
-
-      }
-
-    </div>
-
-    <!-- ACTIONS -->
-    <div class="row mt-4 text-center">
-
-      @if (driver?.isActive) {
-      <button class="btn btn-danger w-25" (click)="deactivatedDriver(driverId!)">
-        حظر السائق
-      </button>
-      }
-
-      @if (!driver?.isActive) {
-      <button class="btn btn-success w-25" (click)="activatedDriver(driverId!)">
-        قبول السائق
-      </button>
-      }
-
-    </div>
-
-  </div>
-
-  <!-- IMAGE MODAL -->
-  <div class="modal fade" id="imageModal">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-
-        <div class="modal-body text-center">
-          <img [src]="selectedImage" class="modal-img" />
-        </div>
-
+    <div class="layout">
+      <div class="sk sk--panel sk--tall"></div>
+      <div class="col-side">
+        <div class="sk sk--panel"></div>
+        <div class="sk sk--panel"></div>
       </div>
     </div>
   </div>
+  }
 
-  <!-- EDIT MODAL -->
-  <div class="modal fade" id="editPercentageModal">
-    <div class="modal-dialog modal-dialog-centered">
+  <!-- ============ Error ============ -->
+  @case ('error') {
+  <div class="state-card" role="alert">
+    <span class="state-card__icon"><i class="fa-solid fa-user-slash" aria-hidden="true"></i></span>
+    <h2>تعذّر عرض بيانات الكابتن</h2>
+    <p>{{ errorMessage() }}</p>
+    <div class="state-card__actions">
+      <button type="button" class="btn-action btn-action--primary" (click)="retry()">
+        <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> إعادة المحاولة
+      </button>
+      <button type="button" class="btn-action btn-action--ghost" (click)="backToList()">العودة للقائمة</button>
+    </div>
+  </div>
+  }
 
-      <div class="modal-content p-3">
+  <!-- ============ Content ============ -->
+  @case ('ready') {
+  @if (driver(); as d) {
 
-        <h5>تعديل نسبة الربح</h5>
+  <!-- Hero -->
+  <section class="hero reveal" aria-labelledby="driver-name">
+    <div class="hero__cover" aria-hidden="true"></div>
 
-        <input type="number" class="form-control mt-3" [(ngModel)]="newProfitPercentage" />
+    <div class="hero__main">
+      <button type="button" class="avatar" [class.avatar--active]="d.isActive" [disabled]="!profileImage()"
+        (click)="openImage(profileImage())" [attr.aria-label]="profileImage() ? 'عرض صورة ' + d.name : null">
+        @if (profileImage(); as src) {
+        <img [src]="src" [alt]="d.name" />
+        <span class="avatar__zoom" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+        } @else {
+        <span class="avatar__initials" aria-hidden="true">{{ initials() }}</span>
+        }
+        <span class="avatar__dot" [attr.title]="d.isActive ? 'نشط' : 'غير مفعّل'"></span>
+      </button>
 
-        <button class="btn btn-primary mt-3" (click)="updateDriverPercentage()" [disabled]="loadingPercentage">
-          حفظ
+      <div class="identity">
+        <div class="identity__top">
+          <h1 id="driver-name">{{ d.name }}</h1>
+          <span class="status" [class.status--active]="d.isActive">
+            <span class="status__dot" aria-hidden="true"></span>
+            {{ d.isActive ? 'نشط' : 'غير مفعّل' }}
+          </span>
+        </div>
+
+        <ul class="chips">
+          <li class="chip chip--id" dir="ltr"><i class="fa-solid fa-hashtag" aria-hidden="true"></i>{{ d.id }}</li>
+          <li class="chip"><i [class]="carTypeIcon()" aria-hidden="true"></i>{{ carTypeLabel(d.carType) }}</li>
+          <li class="chip"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ d.government || d.address || 'غير محدد' }}</li>
+          @if (joinedAt(); as joined) {
+          <li class="chip"><i class="fa-regular fa-calendar" aria-hidden="true"></i>انضم في <span dir="ltr">{{ joined }}</span></li>
+          }
+        </ul>
+      </div>
+
+      <div class="hero__actions">
+        <a class="icon-btn" [href]="'tel:' + d.phone" title="اتصال" aria-label="اتصال بالكابتن">
+          <i class="fa-solid fa-phone"></i>
+        </a>
+        @if (whatsappNumber(); as wa) {
+        <a class="icon-btn icon-btn--wa" [href]="'https://wa.me/' + wa" target="_blank" rel="noopener noreferrer"
+          title="واتساب" aria-label="مراسلة الكابتن على واتساب">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        }
+        <button type="button" class="btn-action btn-action--ghost" (click)="walletOpen.set(true)">
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> المحفظة
         </button>
-
+        <button type="button" class="btn-action" [class.btn-action--danger]="d.isActive"
+          [class.btn-action--success]="!d.isActive" [disabled]="pendingAction() !== null" (click)="toggleActivation()">
+          @if (pendingAction()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          {{ pendingAction() === 'activate' ? 'جاري التفعيل...' : 'جاري الحظر...' }}
+          } @else if (d.isActive) {
+          <i class="fa-solid fa-ban" aria-hidden="true"></i> حظر الكابتن
+          } @else {
+          <i class="fa-solid fa-user-check" aria-hidden="true"></i> تفعيل الكابتن
+          }
+        </button>
       </div>
+    </div>
+
+    <!-- KPIs -->
+    <dl class="stats">
+      <div class="stat reveal" style="--d: 1">
+        <dt><i class="fa-solid fa-star" aria-hidden="true"></i> التقييم</dt>
+        <dd>
+          @if (d.averageRating > 0) {
+          <span class="stat__value">{{ d.averageRating | number: '1.1-1' }}</span>
+          <span class="stars" [attr.aria-label]="'تقييم ' + d.averageRating + ' من 5'">
+            @for (s of stars(); track $index) {
+            <i class="fa-star" [class.fa-solid]="s === 'full'" [class.fa-star-half-stroke]="s === 'half'"
+              [class.fa-regular]="s === 'empty'" [class.is-on]="s !== 'empty'" aria-hidden="true"></i>
+            }
+          </span>
+          } @else {
+          <span class="stat__muted">لا توجد تقييمات بعد</span>
+          }
+        </dd>
+      </div>
+
+      <div class="stat reveal" style="--d: 2">
+        <dt><i class="fa-solid fa-percent" aria-hidden="true"></i> نسبة الربح</dt>
+        <dd>
+          <span class="stat__value">{{ d.profitPercentage }}<small>%</small></span>
+          <button type="button" class="stat__edit" (click)="profitDialogOpen.set(true)" title="تعديل نسبة الربح"
+            aria-label="تعديل نسبة الربح">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </dd>
+      </div>
+
+      <div class="stat reveal" style="--d: 3">
+        <dt><i class="fa-solid fa-wallet" aria-hidden="true"></i> رصيد المحفظة</dt>
+        <dd>
+          <span class="stat__value" [class.is-negative]="(d.wallet ?? 0) < 0">{{ (d.wallet ?? 0) | number: '1.0-2' }}
+            <small>ج.م</small></span>
+        </dd>
+      </div>
+
+      <div class="stat reveal" style="--d: 4" [class.stat--alert]="d.debt > 0">
+        <dt><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> المديونية</dt>
+        <dd>
+          <span class="stat__value" [class.is-negative]="d.debt > 0">{{ d.debt | number: '1.0-2' }} <small>ج.م</small></span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="layout">
+
+    <!-- Documents -->
+    <section class="panel reveal" style="--d: 5" aria-labelledby="docs-title">
+      <header class="panel__head">
+        <h2 id="docs-title" class="panel__title"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> المستندات</h2>
+        @if (uploadProgress(); as p) {
+        <div class="progress-chip" [class.is-complete]="p.uploaded === p.total"
+          [attr.aria-label]="p.uploaded + ' من ' + p.total + ' صور مرفوعة'">
+          <span class="progress-chip__bar"><span [style.width.%]="p.percent"></span></span>
+          <span dir="ltr">{{ p.uploaded }}/{{ p.total }}</span>
+          <span>صور مرفوعة</span>
+        </div>
+        }
+      </header>
+
+      <div class="docs-grid">
+        @for (doc of documents(); track doc.key) {
+        <app-document-card [document]="doc" (preview)="openImage($event)"></app-document-card>
+        }
+      </div>
+    </section>
+
+    <div class="col-side">
+
+      <!-- Personal info -->
+      <section class="panel reveal" style="--d: 6" aria-labelledby="personal-title">
+        <header class="panel__head">
+          <h2 id="personal-title" class="panel__title"><i class="fa-solid fa-user" aria-hidden="true"></i> البيانات الشخصية</h2>
+        </header>
+
+        <dl class="info">
+          <div class="info__row">
+            <dt>رقم الهاتف</dt>
+            <dd>
+              <span class="mono" dir="ltr">{{ d.phone }}</span>
+              <button type="button" class="copy-btn" (click)="copy(d.phone, 'رقم الهاتف')" aria-label="نسخ رقم الهاتف"
+                title="نسخ"><i class="fa-regular fa-copy"></i></button>
+            </dd>
+          </div>
+          <div class="info__row">
+            <dt>الرقم القومي</dt>
+            <dd>
+              @if (d.nationalId) {
+              <span class="mono" dir="ltr">{{ d.nationalId }}</span>
+              <button type="button" class="copy-btn" (click)="copy(d.nationalId, 'الرقم القومي')"
+                aria-label="نسخ الرقم القومي" title="نسخ"><i class="fa-regular fa-copy"></i></button>
+              } @else { <span class="muted">غير متوفر</span> }
+            </dd>
+          </div>
+          <div class="info__row">
+            <dt>النوع</dt>
+            <dd>{{ genderLabel(d.gender) }}</dd>
+          </div>
+          <div class="info__row">
+            <dt>المحافظة</dt>
+            <dd>
+              @if (d.government) { {{ d.government }} } @else { <span class="muted">غير محددة</span> }
+            </dd>
+          </div>
+          <div class="info__row">
+            <dt>العنوان</dt>
+            <dd>
+              @if (d.address) { {{ d.address }} } @else { <span class="muted">غير متوفر</span> }
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Vehicle -->
+      <section class="panel reveal" style="--d: 7" aria-labelledby="vehicle-title">
+        <header class="panel__head">
+          <h2 id="vehicle-title" class="panel__title"><i [class]="carTypeIcon()" aria-hidden="true"></i> المركبة</h2>
+          @if (d.carNumber) {
+          <span class="plate" [attr.aria-label]="'رقم اللوحة ' + d.carNumber">
+            <span class="plate__band">مصر</span>
+            <span class="plate__num">{{ d.carNumber }}</span>
+          </span>
+          }
+        </header>
+
+        @if (carImage(); as src) {
+        <button type="button" class="vehicle-photo" (click)="openImage(src)" aria-label="عرض صورة المركبة">
+          <img [src]="src" [alt]="'صورة مركبة ' + d.name" loading="lazy" />
+          <span class="vehicle-photo__overlay" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-plus"></i> معاينة</span>
+        </button>
+        } @else {
+        <div class="vehicle-photo vehicle-photo--empty">
+          <i class="fa-regular fa-image" aria-hidden="true"></i>
+          <span>لا توجد صورة للمركبة</span>
+        </div>
+        }
+
+        <dl class="info">
+          <div class="info__row">
+            <dt>الموديل</dt>
+            <dd>{{ d.carModel || '—' }}</dd>
+          </div>
+          <div class="info__row">
+            <dt>النوع</dt>
+            <dd>{{ carTypeLabel(d.carType) }}</dd>
+          </div>
+          <div class="info__row">
+            <dt>سنة الصنع</dt>
+            <dd class="mono">{{ d.carYear || '—' }}</dd>
+          </div>
+          <div class="info__row">
+            <dt>اللون</dt>
+            <dd>
+              @if (carColor(); as color) {
+              <span class="swatch" [style.background]="color" aria-hidden="true"></span>
+              <span class="mono" dir="ltr">{{ color }}</span>
+              } @else {
+              {{ d.carColor || '—' }}
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
 
     </div>
   </div>
 
+  <!-- Overlays -->
+  <app-profit-percentage-dialog [open]="profitDialogOpen()" [currentValue]="d.profitPercentage"
+    [saving]="savingProfit()" (closed)="profitDialogOpen.set(false)"
+    (submitted)="saveProfitPercentage($event)"></app-profit-percentage-dialog>
+
+  <app-wallet-modal [visible]="walletOpen()" userType="Driver" [userId]="d.id" [ownerName]="d.name"
+    (closed)="walletOpen.set(false)" (adjusted)="onWalletAdjusted()"></app-wallet-modal>
+  }
+  }
+  }
+
+  <app-image-lightbox [images]="gallery()" [index]="lightboxIndex()"
+    (indexChange)="lightboxIndex.set($event)"></app-image-lightbox>
 </div>

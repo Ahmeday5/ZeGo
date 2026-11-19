@@ -1,0 +1,223 @@
+:host {
+  display: block;
+}
+
+.history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.history__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--main-color);
+
+  i {
+    color: var(--second-color);
+  }
+}
+
+.history__count {
+  padding: 2px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--main-color);
+  background: rgba(21, 48, 78, 0.08);
+  border-radius: 999px;
+}
+
+.btn-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--second-color);
+  background: rgba(239, 121, 35, 0.1);
+  border: 1.5px solid rgba(239, 121, 35, 0.3);
+  border-radius: 10px;
+
+  &:hover:not(:disabled) {
+    color: var(--second-color);
+    background: rgba(239, 121, 35, 0.15);
+    border-color: var(--second-color);
+  }
+}
+
+/************  table — مطابق لتصميم جداول لوحة التحكم  *****************/
+
+.custom-table {
+  min-height: 160px;
+  margin-bottom: 8px;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+
+  .spinner-border {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--main-color);
+  }
+}
+
+.custom-table-design {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #eef0f3;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(21, 48, 78, 0.06);
+
+  thead {
+    background: linear-gradient(135deg, var(--main-color) 0%, #1d4068 100%);
+
+    th {
+      /* Bootstrap 5.3 يرسم box-shadow معتم من --bs-table-bg يخفي التدرج — نحيّده. */
+      --bs-table-bg: transparent;
+      --bs-table-bg-state: transparent;
+      --bs-table-bg-type: transparent;
+      --bs-table-accent-bg: transparent;
+      padding: 14px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      background-color: transparent;
+      border-bottom: none;
+    }
+  }
+
+  tbody {
+    tr {
+      transition: background 0.18s ease;
+
+      &:nth-child(even) {
+        background: #fcfbf9;
+      }
+
+      &:hover {
+        background: rgba(239, 121, 35, 0.08);
+      }
+
+      &:last-child td {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--main-color);
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f3f6;
+    }
+  }
+}
+
+.cell-title {
+  min-width: 140px;
+  font-weight: 800 !important;
+}
+
+.cell-body {
+  min-width: 220px;
+  max-width: 360px;
+  text-align: right;
+
+  .clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+}
+
+.cell-date {
+  white-space: nowrap;
+
+  time {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+.pill {
+  display: inline-block;
+  min-width: 44px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border-radius: 999px;
+
+  &--success {
+    color: #1d6e44;
+    background: rgba(34, 139, 87, 0.14);
+  }
+
+  &--danger {
+    color: #b03020;
+    background: rgba(231, 76, 60, 0.12);
+  }
+
+  &--muted {
+    color: #64748b;
+    background: #f1f5f9;
+  }
+}
+
+.empty-cell {
+  padding: 36px 10px !important;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+
+  i {
+    font-size: 28px;
+    opacity: 0.6;
+  }
+
+  &--error {
+    color: #b03020;
+  }
+}
+
+.btn-retry {
+  margin-top: 4px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--main-color);
+  border: none;
+  border-radius: 8px;
+
+  &:hover {
+    color: #fff;
+    background: var(--main-color);
+    filter: brightness(1.1);
+  }
+}

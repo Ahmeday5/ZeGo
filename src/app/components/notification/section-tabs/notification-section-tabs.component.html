@@ -1,0 +1,49 @@
+<div class="section-grid" role="tablist" aria-label="أقسام الإشعارات">
+  @for (section of sections; track section.key) {
+    <button
+      type="button"
+      role="tab"
+      class="section-card"
+      [id]="'notification-tab-' + section.key"
+      [class.is-active]="section.key === activeKey"
+      [class.is-driver]="section.audience === 'Driver'"
+      [attr.aria-selected]="section.key === activeKey"
+      [attr.aria-controls]="'notification-panel-' + section.key"
+      [disabled]="disabled && section.key !== activeKey"
+      (click)="select(section)"
+    >
+      <div class="section-card__head">
+        <span class="section-card__icon" aria-hidden="true">
+          <i [class]="audience[section.audience].icon"></i>
+        </span>
+        <div class="section-card__titles">
+          <h5 class="section-card__title">{{ section.title }}</h5>
+          <span class="section-card__meta">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            {{ section.governmentName }} · {{ audience[section.audience].plural }}
+          </span>
+        </div>
+      </div>
+
+      <dl class="section-card__stats">
+        <div class="stat" [class.stat--empty]="section.reachableUsersCount === 0">
+          <dt>أجهزة مسجلة</dt>
+          <dd>{{ section.reachableUsersCount | number }}</dd>
+        </div>
+        <div class="stat">
+          <dt>إشعارات مُرسلة</dt>
+          <dd>{{ section.sentNotificationsCount | number }}</dd>
+        </div>
+      </dl>
+
+      <div class="section-card__footer">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        @if (section.lastSentAt | utcDate; as lastSent) {
+          <span>آخر إرسال: <time [attr.datetime]="section.lastSentAt">{{ lastSent | date: 'dd/MM/yyyy hh:mm a' }}</time></span>
+        } @else {
+          <span>لم يُرسل أي إشعار بعد</span>
+        }
+      </div>
+    </button>
+  }
+</div>

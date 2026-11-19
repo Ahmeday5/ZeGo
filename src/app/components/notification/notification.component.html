@@ -1,72 +1,61 @@
-<div class="notification mt-2 mb-3">
-  <div class="container-fluid p-0">
-    <div class="row p-0">
-      <div class="col-12 p-0">
-        <!-- العنوان -->
-        <div class="row">
-          <div class="page-title">
-            <h1>
-              <span class="icon">
-                <i class="fas fa-envelope"></i>
-              </span>
-              الرسائل
-            </h1>
-            <h4>إرسال إشعارات للمستخدمين والسائقين</h4>
-          </div>
-        </div>
+<div class="notification-page" dir="rtl">
+  <header class="page-title">
+    <h1>
+      <span class="icon"><i class="fas fa-envelope" aria-hidden="true"></i></span>
+      الرسائل
+    </h1>
+    <h4>إرسال إشعارات للعملاء والكباتن حسب المحافظة</h4>
+  </header>
 
-        <!-- الرسائل -->
-        <div *ngIf="successMessage" class="alert alert-success mt-3">{{ successMessage }}</div>
-        <div *ngIf="errorMessage" class="alert alert-danger mt-3">{{ errorMessage }}</div>
-
-        <div class="content mt-2">
-          <div class="cardParent">
-            <div class="card-header">
-              <div class="row justify-content-between align-items-center">
-                <div class="col-md-6">
-                  <h4 class="customer-title">إنشاء رسالة</h4>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-body">
-              <!-- الفورم -->
-              <form class="mt-2" (ngSubmit)="sendNotification()" #form="ngForm">
-                <div class="row">
-                  <div class="col-md-6">
-                    <div class="form-section mt-3">
-                      <label for="topic">حدد الجمهور</label>
-                      <select id="topic" class="form-control" [(ngModel)]="topic" name="topic" required>
-                        <option value="drivers">كل السائقين</option>
-                        <option value="clients">كل العملاء</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="col-md-6">
-                    <div class="form-section mt-3">
-                      <label for="title">نص الرسالة</label>
-                      <input id="title" class="form-control" name="title" placeholder="اكتب نص رسالتك"
-                        [(ngModel)]="title" name="title" required />
-                    </div>
-                  </div>
-                  <div class="col-12">
-                    <div class="form-section mt-3">
-                      <label for="body">محتوى الرسالة</label>
-                      <textarea id="body" class="form-control" placeholder="اكتب رسالتك" rows="11" name="body"
-                        [(ngModel)]="body" name="body" required></textarea>
-                    </div>
-                  </div>
-                  <div class="col-12 d-flex justify-content-center text-center mt-2">
-                    <button class="btn btn-save" type="submit" [disabled]="isLoading || form.invalid"><span
-                        *ngIf="!isLoading">إرسال</span>
-                      <span *ngIf="isLoading">جاري الإرسال...</span></button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
+  <div class="cardParent">
+    @if (loading()) {
+      <!-- Skeleton أثناء التحميل الأول -->
+      <div class="skeleton-grid" aria-hidden="true">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton-card"></div>
+        }
       </div>
-    </div>
+      <span class="visually-hidden" role="status">جاري تحميل الأقسام...</span>
+    } @else if (loadError()) {
+      <div class="state state--error" role="alert">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <p>{{ loadError() }}</p>
+        <button type="button" class="btn btn-retry" (click)="loadSections()">
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          إعادة المحاولة
+        </button>
+      </div>
+    } @else {
+      @if (activeSection(); as section) {
+      <app-notification-section-tabs
+        [sections]="sections()"
+        [activeKey]="section.key"
+        [disabled]="sending()"
+        (sectionSelect)="selectSection($event)"
+      ></app-notification-section-tabs>
+
+      <div
+        class="section-panel"
+        role="tabpanel"
+        [id]="'notification-panel-' + section.key"
+        [attr.aria-labelledby]="'notification-tab-' + section.key"
+      >
+        <h3 class="customer-title">{{ section.title }}</h3>
+
+        <app-notification-composer
+          [section]="section"
+          (busyChange)="sending.set($event)"
+          (sent)="onNotificationSent()"
+        ></app-notification-composer>
+
+        <app-notification-history [section]="section"></app-notification-history>
+      </div>
+      } @else {
+      <div class="state">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        <p>لا توجد أقسام إشعارات متاحة حاليًا</p>
+      </div>
+      }
+    }
   </div>
 </div>

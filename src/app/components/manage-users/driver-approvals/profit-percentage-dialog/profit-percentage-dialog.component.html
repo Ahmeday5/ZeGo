@@ -1,0 +1,42 @@
+@if (open) {
+<div class="dialog-overlay" (click)="cancel()">
+  <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="profit-dialog-title"
+    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    <header class="dialog__head">
+      <span class="dialog__icon" aria-hidden="true"><i class="fa-solid fa-percent"></i></span>
+      <div>
+        <h4 id="profit-dialog-title">تعديل نسبة الربح</h4>
+        <p>النسبة الحالية: <strong>{{ currentValue ?? '—' }}%</strong></p>
+      </div>
+      <button type="button" class="dialog__close" (click)="cancel()" [disabled]="saving" aria-label="إغلاق">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </header>
+
+    <label for="profit-input" class="dialog__label">النسبة الجديدة</label>
+    <div class="input-wrap" [class.is-invalid]="control.invalid && control.touched">
+      <input #input id="profit-input" type="number" inputmode="decimal" [min]="min" [max]="max" step="0.5"
+        [formControl]="control" [readOnly]="saving" aria-describedby="profit-error" />
+      <span class="input-wrap__suffix">%</span>
+    </div>
+
+    @if (control.invalid && control.touched) {
+    <p id="profit-error" class="dialog__error" role="alert">
+      @if (control.hasError('required')) { أدخل نسبة الربح }
+      @else { النسبة يجب أن تكون بين {{ min }} و {{ max }} }
+    </p>
+    }
+
+    <footer class="dialog__actions">
+      <button type="button" class="btn-ghost" (click)="cancel()" [disabled]="saving">إلغاء</button>
+      <button type="submit" class="btn-primary-solid" [disabled]="saving || control.invalid || unchanged">
+        @if (saving) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> جاري الحفظ...
+        } @else {
+        <i class="fa-solid fa-check"></i> حفظ النسبة
+        }
+      </button>
+    </footer>
+  </form>
+</div>
+}
