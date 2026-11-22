@@ -233,7 +233,7 @@ export class DriverApprovalsComponent {
             this.toast.error(res.message || 'فشل تحديث النسبة', 'خطأ');
             return;
           }
-          this.toast.success(res.message || 'تم تحديث نسبة الربح بنجاح', driver.name);
+          this.toast.success(`تم تحديث نسبة الربح إلى ${percentage}% بنجاح`, driver.name);
           this.driver.update((d) => (d ? { ...d, profitPercentage: percentage } : d));
           this.profitDialogOpen.set(false);
         },

@@ -1,7 +1,7 @@
 @if (open) {
 <div class="dialog-overlay" (click)="cancel()">
   <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="profit-dialog-title"
-    (click)="$event.stopPropagation()" (ngSubmit)="submit()">
+    (click)="$event.stopPropagation()" (submit)="submit($event)">
     <header class="dialog__head">
       <span class="dialog__icon" aria-hidden="true"><i class="fa-solid fa-percent"></i></span>
       <div>

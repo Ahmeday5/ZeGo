@@ -54,7 +54,9 @@ export class ProfitPercentageDialogComponent implements OnChanges {
     return this.control.value === this.currentValue;
   }
 
-  submit(): void {
+  submit(event?: Event): void {
+    // لا يوجد NgForm/FormGroupDirective هنا، فنمنع الـ submit الأصلي يدويًا حتى لا تُعاد تحميل الصفحة.
+    event?.preventDefault();
     this.control.markAsTouched();
     if (this.saving || this.control.invalid || this.unchanged) return;
     this.submitted.emit(Number(this.control.value));
