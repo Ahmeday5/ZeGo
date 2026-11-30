@@ -1,0 +1,47 @@
+<div class="sl-header">
+  <div class="sl-title">
+    <i class="fa-solid fa-list"></i>
+    السائقين
+    <span class="sl-count">{{ drivers().length }}</span>
+  </div>
+  <button type="button" class="sl-close" (click)="closeList.emit()" aria-label="إغلاق القائمة">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+</div>
+
+@if (drivers().length === 0) {
+  <div class="sl-empty">
+    <i class="fa-solid fa-user-slash"></i>
+    <p>لا يوجد سائقون مطابقون للفلاتر</p>
+  </div>
+} @else {
+  <cdk-virtual-scroll-viewport class="sl-viewport" itemSize="76" minBufferPx="400" maxBufferPx="800">
+    <button
+      type="button"
+      *cdkVirtualFor="let d of drivers(); trackBy: trackById"
+      class="sl-item sl-{{ d.status.toLowerCase() }}"
+      [class.selected]="d.id === selectedId()"
+      (click)="driverSelect.emit(d.id)"
+    >
+      <span class="sl-vehicle" [class.pink]="isPink(d)">
+        <span class="sl-vehicle-img" [style.background-image]="'url(' + vehicleOf(d) + ')'"></span>
+      </span>
+      <span class="sl-info">
+        <span class="sl-name">
+          {{ d.name }}
+          @if (!d.isActive) {
+            <span class="sl-suspended" title="حساب موقوف">موقوف</span>
+          }
+        </span>
+        <span class="sl-meta">
+          {{ carTypeOf(d) }}
+          @if (d.carNumber) {
+            · {{ d.carNumber }}
+          }
+        </span>
+        <span class="sl-time">{{ d.lastLocationUpdate | relativeTimeAr: now() }}</span>
+      </span>
+      <span class="sl-status"><span class="dot"></span>{{ statusOf(d) }}</span>
+    </button>
+  </cdk-virtual-scroll-viewport>
+}

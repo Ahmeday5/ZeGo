@@ -32,6 +32,12 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         iconInactive: 'fas fa-users',
       },
       {
+        label: 'خريطة السائقين',
+        path: '/drivers-map',
+        iconActive: 'fas fa-map-marked-alt text-primary',
+        iconInactive: 'fas fa-map-marked-alt',
+      },
+      {
         label: 'إدارة المديرين',
         path: '/all-admins',
         iconActive: 'fas fa-user-shield text-warning',

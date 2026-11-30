@@ -139,6 +139,13 @@ export const routes: Routes = [
     canActivate: [canActivate],
   },
   {
+    path: 'drivers-map',
+    title: 'خريطة السائقين',
+    canActivate: [canActivate],
+    loadChildren: () =>
+      import('./features/drivers-map/drivers-map.routes').then((m) => m.DRIVERS_MAP_ROUTES),
+  },
+  {
     path: 'google-maps-usage',
     component: GoogleMapsUsageComponent,
     title: 'استخدام Google Maps',

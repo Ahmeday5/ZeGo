@@ -1,0 +1,152 @@
+:host {
+  display: block;
+}
+
+.mf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.mf-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 200px;
+
+  > i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 0.85rem;
+  }
+
+  input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 36px 0 32px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: var(--main-color);
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+
+.mf-clear-search {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  padding: 2px 6px;
+}
+
+.mf-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748b;
+
+  select {
+    height: 38px;
+    min-width: 120px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 10px;
+    font-size: 0.88rem;
+    color: #0f172a;
+    background-color: #fff;
+    outline: none;
+
+    &:focus {
+      border-color: var(--main-color);
+    }
+  }
+}
+
+.mf-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mf-chip {
+  --c: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  &.active {
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, #fff);
+    color: var(--c);
+    font-weight: 700;
+  }
+}
+
+.mf-chip-online {
+  --c: #16a34a;
+}
+.mf-chip-ontrip {
+  --c: #2563eb;
+}
+.mf-chip-offline {
+  --c: #6b7280;
+}
+
+.mf-reset {
+  border: 0;
+  background: transparent;
+  color: #dc2626;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+}
+
+@media (max-width: 768px) {
+  .mf-field {
+    flex: 1 1 calc(50% - 10px);
+
+    select {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .mf-field span {
+    display: none;
+  }
+}

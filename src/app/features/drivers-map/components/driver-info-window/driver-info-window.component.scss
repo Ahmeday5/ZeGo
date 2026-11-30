@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  font-family: var(--main-font);
+}
+
+.iw {
+  width: 270px;
+  max-width: 76vw;
+  color: #0f172a;
+}
+
+.iw-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iw-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #e2e8f0;
+}
+
+.iw-avatar-ph {
+  display: grid;
+  place-items: center;
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 1.2rem;
+}
+
+.iw-title {
+  min-width: 0;
+}
+
+.iw-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.iw-phone {
+  font-size: 0.85rem;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.iw-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.iw-badge {
+  --c: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, #fff);
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+}
+
+.iw-online {
+  --c: #16a34a;
+}
+.iw-ontrip {
+  --c: #2563eb;
+}
+.iw-offline {
+  --c: #6b7280;
+}
+.iw-suspended {
+  --c: #dc2626;
+}
+
+.iw-trip {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.iw-rows {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.iw-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
+.iw-k {
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.iw-v {
+  font-weight: 700;
+  text-align: left;
+}
+
+.iw-vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.iw-vehicle-img {
+  display: inline-block;
+  width: 16px;
+  height: 22px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: auto 26px;
+}
+
+.iw-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--main-color);
+  color: #fff !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    filter: brightness(1.15);
+  }
+}

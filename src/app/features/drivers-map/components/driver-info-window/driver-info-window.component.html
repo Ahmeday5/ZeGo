@@ -1,0 +1,65 @@
+@let d = driver();
+<div class="iw" dir="rtl">
+  <div class="iw-head">
+    @if (hasImage(d)) {
+      <img class="iw-avatar" [src]="d.profileImageUrl" [alt]="d.name" (error)="imageFailed.set(d.profileImageUrl ?? null)" />
+    } @else {
+      <div class="iw-avatar iw-avatar-ph"><i class="fa-solid fa-user"></i></div>
+    }
+    <div class="iw-title">
+      <div class="iw-name">{{ d.name }}</div>
+      @if (d.phone) {
+        <a class="iw-phone" [href]="'tel:' + d.phone" dir="ltr">{{ d.phone }}</a>
+      } @else {
+        <span class="iw-phone">—</span>
+      }
+    </div>
+  </div>
+
+  <div class="iw-badges">
+    <span class="iw-badge iw-{{ d.status.toLowerCase() }}"><span class="dot"></span>{{ statusAr[d.status] }}</span>
+    @if (!d.isActive) {
+      <span class="iw-badge iw-suspended"><i class="fa-solid fa-ban"></i> حساب موقوف</span>
+    }
+  </div>
+
+  @if (d.status === 'OnTrip' && d.currentTripId) {
+    <div class="iw-trip">
+      <i class="fa-solid fa-route"></i>
+      رحلة #{{ d.currentTripId }}
+      @if (d.currentTripStatus) {
+        – {{ tripStatusAr[d.currentTripStatus] }}
+      }
+    </div>
+  }
+
+  <div class="iw-rows">
+    <div class="iw-row">
+      <span class="iw-k">المركبة</span>
+      <span class="iw-v iw-vehicle">
+        <span class="iw-vehicle-img" [style.background-image]="'url(' + vehicleImage[d.carType] + ')'"></span>
+        {{ carTypeAr[d.carType] }}@if (d.carModel) { · {{ d.carModel }} }
+      </span>
+    </div>
+    <div class="iw-row">
+      <span class="iw-k">اللون</span>
+      <span class="iw-v">{{ d.carColor || '—' }}</span>
+    </div>
+    <div class="iw-row">
+      <span class="iw-k">رقم اللوحة</span>
+      <span class="iw-v">{{ d.carNumber || '—' }}</span>
+    </div>
+    <div class="iw-row">
+      <span class="iw-k">المحافظة</span>
+      <span class="iw-v">{{ d.governmentName || '—' }}</span>
+    </div>
+    <div class="iw-row">
+      <span class="iw-k">آخر تحديث</span>
+      <span class="iw-v">{{ d.lastLocationUpdate | relativeTimeAr: now() }}</span>
+    </div>
+  </div>
+
+  <a class="iw-details" [routerLink]="['/driver-details', d.id]">
+    عرض التفاصيل <i class="fa-solid fa-arrow-left"></i>
+  </a>
+</div>

@@ -1,0 +1,458 @@
+$online: #16a34a;
+$ontrip: #2563eb;
+$offline: #9ca3af;
+$pink: #ec4899;
+
+:host {
+  display: block;
+}
+
+.dm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 16px 16px;
+  // ارتفاع الشاشة ناقص الهيدر (64px + 20px margin في الـ shell)
+  height: calc(100vh - 84px);
+  min-height: 560px;
+}
+
+// ===== Header =====
+.dm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dm-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--main-color);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #64748b;
+  }
+}
+
+.dm-title-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--main-color);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.dm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dm-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #fff;
+}
+
+.dm-conn-ok {
+  color: $online;
+
+  .pulse {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: $online;
+    box-shadow: 0 0 0 0 rgba($online, 0.6);
+    animation: dm-pulse 1.6s infinite;
+  }
+}
+
+.dm-conn-warn {
+  color: #ca8a04;
+}
+
+.dm-conn-off {
+  color: #dc2626;
+}
+
+@keyframes dm-pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgba($online, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba($online, 0);
+  }
+}
+
+.dm-link-btn {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+.dm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--main-color);
+  background: var(--main-color);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.dm-btn-outline {
+  background: #fff;
+  color: var(--main-color);
+
+  &.active {
+    background: color-mix(in srgb, var(--main-color) 10%, #fff);
+  }
+}
+
+.dm-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+// ===== Body =====
+.dm-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+}
+
+.dm-side {
+  width: 320px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+
+  &:not(.open) {
+    display: none;
+  }
+
+  // الموبايل: drawer من اليمين
+  &.drawer {
+    display: flex;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 88vw);
+    z-index: 1060;
+    border-radius: 0;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+
+    &.open {
+      transform: translateX(0);
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.2);
+    }
+  }
+}
+
+.dm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.dm-map-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e5e7eb;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+
+  google-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  ::ng-deep .map-container {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+.dm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(248, 250, 252, 0.85);
+}
+
+.dm-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px;
+  color: #334155;
+
+  > i {
+    font-size: 2rem;
+  }
+
+  p {
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+.dm-empty-chip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: #fff;
+  color: #475569;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  white-space: nowrap;
+}
+
+.dm-legend {
+  position: absolute;
+  bottom: 24px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .lg {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .lg-online {
+    background: $online;
+  }
+  .lg-ontrip {
+    background: $ontrip;
+  }
+  .lg-offline {
+    background: $offline;
+  }
+  .lg-pink {
+    background: #fff;
+    border: 2px solid $pink;
+  }
+}
+
+// ===== Markers (بتتعمل بالـ JS API فلازم ::ng-deep) =====
+:host ::ng-deep {
+  .dm-marker {
+    --c: #{$online};
+    --ring: var(--c);
+    position: relative;
+    width: 48px;
+    height: 48px;
+    // AdvancedMarker بيثبّت أسفل المحتوى على النقطة — نخلي النقطة في النص
+    transform: translateY(50%);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+
+    &:hover {
+      transform: translateY(50%) scale(1.12);
+    }
+  }
+
+  .dm-halo {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+    border: 2.5px solid var(--ring);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .dm-vehicle {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    // الصور 612x408 والمركبة في النص → نكبّر عشان المركبة تملا الدايرة
+    background-size: auto 54px;
+    transition: transform 0.4s ease;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  }
+
+  .dm-x {
+    display: none;
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 18px;
+    text-align: center;
+    border: 2px solid #fff;
+  }
+
+  .dm-online {
+    --c: #{$online};
+  }
+  .dm-ontrip {
+    --c: #{$ontrip};
+  }
+  .dm-offline {
+    --c: #{$offline};
+    opacity: 0.6;
+  }
+  .dm-pink {
+    --ring: #{$pink};
+  }
+  .dm-inactive .dm-x {
+    display: block;
+  }
+
+  .dm-ontrip .dm-halo {
+    animation: dm-ring 2s infinite;
+  }
+
+  .dm-selected {
+    transform: translateY(50%) scale(1.25);
+    opacity: 1;
+
+    .dm-halo {
+      border-width: 3.5px;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .dm-cluster {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--main-color);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 4px rgba(21, 48, 78, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+    transform: translateY(50%);
+    cursor: pointer;
+  }
+
+  // InfoWindow: تقليل الـ padding الافتراضي
+  .gm-style-iw-c {
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
+  .gm-style-iw-d {
+    overflow: auto !important;
+  }
+}
+
+@keyframes dm-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba($ontrip, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba($ontrip, 0);
+  }
+}
+
+// ===== Mobile =====
+@media (max-width: 992px) {
+  .dm-page {
+    height: auto;
+    min-height: 0;
+    padding: 0 10px 10px;
+  }
+
+  .dm-body {
+    height: 65vh;
+    min-height: 420px;
+    flex: none;
+  }
+
+  .dm-title h1 {
+    font-size: 1.05rem;
+  }
+
+  .dm-title p {
+    display: none;
+  }
+
+  .dm-legend {
+    bottom: 10px;
+    right: 6px;
+    gap: 6px;
+    font-size: 0.68rem;
+  }
+}

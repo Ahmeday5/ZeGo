@@ -1,0 +1,136 @@
+<div class="dm-page" dir="rtl">
+  <!-- ===== Header ===== -->
+  <header class="dm-header">
+    <div class="dm-title">
+      <span class="dm-title-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+      <div>
+        <h1>خريطة السائقين</h1>
+        <p>مواقع السائقين لحظياً على الخريطة</p>
+      </div>
+    </div>
+
+    <div class="dm-actions">
+      @switch (hub.connectionState()) {
+        @case ('connected') {
+          <span class="dm-conn dm-conn-ok"><span class="pulse"></span>متصل لايف</span>
+        }
+        @case ('reconnecting') {
+          <span class="dm-conn dm-conn-warn">
+            <span class="spinner-border spinner-border-sm"></span>جاري إعادة الاتصال...
+          </span>
+        }
+        @default {
+          <span class="dm-conn dm-conn-off">
+            <i class="fa-solid fa-circle-exclamation"></i>التحديث اللحظي متوقف
+            <button type="button" class="dm-link-btn" (click)="reconnectHub()">إعادة الاتصال</button>
+          </span>
+        }
+      }
+
+      <button type="button" class="dm-btn" (click)="reload()" [disabled]="store.loading()">
+        @if (store.loading()) {
+          <span class="spinner-border spinner-border-sm"></span>
+        } @else {
+          <i class="fa-solid fa-rotate"></i>
+        }
+        تحديث
+      </button>
+
+      <button type="button" class="dm-btn dm-btn-outline" (click)="toggleList()" [class.active]="listOpen()">
+        <i class="fa-solid fa-list"></i>
+        القائمة
+      </button>
+    </div>
+  </header>
+
+  <app-map-stats
+    [stats]="store.stats()"
+    [activeStatuses]="store.filters().statuses"
+    (statusClick)="onStatClick($event)"
+  />
+
+  <app-map-filters
+    [filters]="store.filters()"
+    [governments]="governments()"
+    (filtersChange)="onFiltersChange($event)"
+  />
+
+  @if (store.error() && hasData()) {
+    <div class="dm-inline-error">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      {{ store.error() }}
+      <button type="button" class="dm-link-btn" (click)="reload()">إعادة المحاولة</button>
+    </div>
+  }
+
+  <!-- ===== Body: القائمة (يمين) + الخريطة ===== -->
+  <div class="dm-body">
+    @if (isMobile() && listOpen()) {
+      <div class="dm-backdrop" (click)="listOpen.set(false)"></div>
+    }
+
+    <app-drivers-side-list
+      class="dm-side"
+      [class.open]="listOpen()"
+      [class.drawer]="isMobile()"
+      [drivers]="store.visibleDrivers()"
+      [selectedId]="store.selectedDriverId()"
+      [now]="now()"
+      (driverSelect)="selectDriver($event)"
+      (closeList)="listOpen.set(false)"
+    />
+
+    <div class="dm-map-wrap">
+      @if (mapsReady()) {
+        <google-map width="100%" height="100%" [options]="mapOptions" (mapInitialized)="onMapReady($event)">
+          <map-info-window (closeclick)="onInfoWindowClosed()">
+            @if (store.selectedDriver(); as d) {
+              <app-driver-info-window [driver]="d" [now]="now()" />
+            }
+          </map-info-window>
+        </google-map>
+      }
+
+      <!-- Legend -->
+      @if (mapsReady()) {
+        <div class="dm-legend">
+          <span><i class="lg lg-online"></i>متاح</span>
+          <span><i class="lg lg-ontrip"></i>في رحلة</span>
+          <span><i class="lg lg-offline"></i>غير متصل</span>
+          <span><i class="lg lg-pink"></i>بينك</span>
+        </div>
+      }
+
+      @if (mapsError()) {
+        <div class="dm-overlay">
+          <div class="dm-state">
+            <i class="fa-solid fa-map text-danger"></i>
+            <p>{{ mapsError() }}</p>
+          </div>
+        </div>
+      } @else if (showInitialLoading() || !mapsReady()) {
+        <div class="dm-overlay">
+          <div class="dm-state">
+            <div class="spinner-border text-primary"></div>
+            <p>جاري تحميل الخريطة والسائقين...</p>
+          </div>
+        </div>
+      } @else if (showBlockingError()) {
+        <div class="dm-overlay">
+          <div class="dm-state">
+            <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+            <p>{{ store.error() }}</p>
+            <button type="button" class="dm-btn" (click)="reload()">
+              <i class="fa-solid fa-rotate"></i> إعادة المحاولة
+            </button>
+          </div>
+        </div>
+      } @else if (showEmpty()) {
+        <div class="dm-empty-chip">
+          <i class="fa-solid fa-user-slash"></i>
+          لا يوجد سائقون مطابقون للفلاتر
+        </div>
+      }
+    </div>
+  </div>
+</div>

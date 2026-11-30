@@ -1,0 +1,65 @@
+<div class="mf-bar">
+  <div class="mf-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input
+      type="search"
+      placeholder="بحث بالاسم أو التليفون أو رقم اللوحة"
+      [value]="searchText()"
+      (input)="onSearch($any($event.target).value)"
+    />
+    @if (searchText()) {
+      <button type="button" class="mf-clear-search" (click)="clearSearch()" aria-label="مسح البحث">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    }
+  </div>
+
+  <label class="mf-field">
+    <span>المحافظة</span>
+    <select [value]="filters().governmentId ?? ''" (change)="onGovernment($any($event.target).value)">
+      <option value="">الكل</option>
+      @for (g of governments(); track g.id) {
+        <option [value]="g.id" [selected]="g.id === filters().governmentId">{{ g.name }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="mf-field">
+    <span>نوع المركبة</span>
+    <select [value]="filters().carType ?? ''" (change)="onCarType($any($event.target).value)">
+      <option value="">الكل</option>
+      @for (t of carTypes; track t) {
+        <option [value]="t" [selected]="t === filters().carType">{{ carTypeAr[t] }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="mf-field">
+    <span>الحساب</span>
+    <select [value]="activeValue()" (change)="onActive($any($event.target).value)">
+      <option value="" [selected]="activeValue() === ''">الكل</option>
+      <option value="true" [selected]="activeValue() === 'true'">مفعّل</option>
+      <option value="false" [selected]="activeValue() === 'false'">موقوف</option>
+    </select>
+  </label>
+
+  <div class="mf-chips" role="group" aria-label="الحالة">
+    @for (s of statuses; track s) {
+      <button
+        type="button"
+        class="mf-chip mf-chip-{{ s.toLowerCase() }}"
+        [class.active]="filters().statuses.includes(s)"
+        [attr.aria-pressed]="filters().statuses.includes(s)"
+        (click)="toggleStatus(s)"
+      >
+        <span class="dot"></span>{{ statusAr[s] }}
+      </button>
+    }
+  </div>
+
+  @if (hasAnyFilter()) {
+    <button type="button" class="mf-reset" (click)="clearAll()">
+      <i class="fa-solid fa-filter-circle-xmark"></i> مسح الفلاتر
+    </button>
+  }
+</div>
