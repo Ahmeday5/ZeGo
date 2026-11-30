@@ -121,6 +121,15 @@
   text-align: left;
 }
 
+.iw-color-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  vertical-align: middle;
+}
+
 .iw-vehicle {
   display: inline-flex;
   align-items: center;

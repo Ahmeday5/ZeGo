@@ -43,7 +43,13 @@
     </div>
     <div class="iw-row">
       <span class="iw-k">اللون</span>
-      <span class="iw-v">{{ d.carColor || '—' }}</span>
+      @if (toCssColor(d.carColor); as color) {
+        <span class="iw-v">
+          <span class="iw-color-swatch" [style.background-color]="color"></span>
+        </span>
+      } @else {
+        <span class="iw-v">—</span>
+      }
     </div>
     <div class="iw-row">
       <span class="iw-k">رقم اللوحة</span>
