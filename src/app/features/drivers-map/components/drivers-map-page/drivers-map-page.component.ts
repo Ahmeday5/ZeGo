@@ -80,7 +80,9 @@ export class DriversMapPageComponent implements OnInit, OnDestroy {
   @ViewChild(MapInfoWindow) private infoWindow?: MapInfoWindow;
 
   readonly mapsReady = signal(false);
-  readonly mapsError = signal<string | null>(null);
+  private readonly mapsLoadError = signal<string | null>(null);
+  /** فشل تحميل السكربت، أو جوجل رفضت الـ key. */
+  readonly mapsError = computed(() => this.mapsLoadError() ?? this.mapsLoader.authError());
   private readonly mapInstance = signal<google.maps.Map | null>(null);
   private layer?: DriverMarkerLayer;
   private fittedGovernment: number | null | undefined = undefined;
@@ -128,8 +130,15 @@ export class DriversMapPageComponent implements OnInit, OnDestroy {
       const mapRef = this.mapInstance();
       const drivers = this.store.visibleDrivers();
       const selected = this.store.selectedDriverId();
-      if (!mapRef || !this.layer) return;
-      this.zone.runOutsideAngular(() => this.layer!.sync(drivers, selected));
+      if (!mapRef || !this.layer || this.mapsError()) return;
+      this.zone.runOutsideAngular(() => {
+        try {
+          this.layer!.sync(drivers, selected);
+        } catch (err) {
+          // غالباً الـ key اترفض بعد ما الخريطة اتعملت — رسالة الخطأ بتظهر من authError
+          console.warn('[DriversMap] تعذر رسم الـ markers', err);
+        }
+      });
     });
 
     // 2) fitBounds: أول مرة البيانات توصل، أو لما فلتر المحافظة يتغير — مش مع التحديثات اللايف
@@ -163,7 +172,7 @@ export class DriversMapPageComponent implements OnInit, OnDestroy {
     this.mapsLoader
       .load()
       .then(() => this.mapsReady.set(true))
-      .catch((e: Error) => this.mapsError.set(e.message));
+      .catch((e: Error) => this.mapsLoadError.set(e.message));
 
     this.reload();
     void this.hub.start();

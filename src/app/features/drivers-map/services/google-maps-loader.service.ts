@@ -1,10 +1,27 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone, inject, signal } from '@angular/core';
 import { GOOGLE_MAPS_API_KEY } from '../../../core/constants/api.const';
 
 /** بيحمّل Google Maps JS API مرة واحدة بس في عمر التطبيق (مع مكتبة marker). */
 @Injectable({ providedIn: 'root' })
 export class GoogleMapsLoaderService {
   private loading?: Promise<void>;
+  private readonly zone = inject(NgZone);
+
+  /**
+   * جوجل بتنادي window.gm_authFailure لما الـ key يترفض
+   * (RefererNotAllowedMapError / InvalidKeyMapError / Billing ...).
+   */
+  readonly authError = signal<string | null>(null);
+
+  constructor() {
+    (window as any).gm_authFailure = () =>
+      this.zone.run(() =>
+        this.authError.set(
+          `مفتاح خرائط جوجل مرفوض على الدومين ده (${location.host}). ` +
+            'لازم الدومين يتضاف في Website restrictions بتاعة الـ key في Google Cloud Console.',
+        ),
+      );
+  }
 
   load(): Promise<void> {
     if (typeof google !== 'undefined' && google.maps?.marker) return Promise.resolve();
